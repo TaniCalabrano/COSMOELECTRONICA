@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechMaster LG — Aprende a Reparar TVs</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --surface: #0a1020;
+    --surface2: #0f1830;
+    --accent: #00d4ff;
+    --accent2: #ff6b00;
+    --accent3: #00ff88;
+    --red: #ff3355;
+    --yellow: #ffd700;
+    --text: #c8e0ff;
+    --text-dim: #5a7a9a;
+    --border: rgba(0,212,255,0.2);
+    --glow: 0 0 20px rgba(0,212,255,0.4);
+    --glow2: 0 0 20px rgba(255,107,0,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* SCANLINE effect */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0a1020 0%, #0f1830 50%, #0a1020 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 30px rgba(0,212,255,0.2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: 0 0 20px var(--accent);
+    letter-spacing: 3px;
+  }
+  .logo span { color: var(--accent2); }
+
+  .score-display {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--accent3);
+    font-size: 14px;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  /* NAV TABS */
+  .nav {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    background: var(--surface);
+    overflow-x: auto;
+  }
+
+  .nav-tab {
+    padding: 14px 28px;
+    cursor: pointer;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    border: none;
+    background: none;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s;
+    white-space: nowrap;
+    position: relative;
+  }
+
+  .nav-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(0,212,255,0.05);
+    text-shadow: 0 0 10px var(--accent);
+  }
+
+  .nav-tab:hover:not(.active) {
+    color: var(--text);
+    background: rgba(255,255,255,0.03);
+  }
+
+  .nav-tab .tab-num {
+    color: var(--accent2);
+    margin-right: 6px;
+  }
+
+  /* SECTIONS */
+  .section { display: none; animation: fadeIn 0.4s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ==================== SECTION 1: DESARMADO ==================== */
+  .disassembly-arena {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    text-align: center;
+    padding: 30px 20px 20px;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+
+  .section-subtitle {
+    color: var(--text-dim);
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+
+  /* TV MODEL SELECTOR */
+  .model-selector {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+
+  .model-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-dim);
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s;
+    letter-spacing: 1px;
+  }
+
+  .model-btn.active, .model-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,255,0.1);
+    box-shadow: var(--glow);
+  }
+
+  /* STEP PROGRESS */
+  .step-progress {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+
+  .step-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .step-dot.done {
+    border-color: var(--accent3);
+    background: rgba(0,255,136,0.15);
+    color: var(--accent3);
+  }
+
+  .step-dot.current {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.15);
+    color: var(--accent);
+    box-shadow: var(--glow);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 10px rgba(0,212,255,0.4); }
+    50% { box-shadow: 0 0 25px rgba(0,212,255,0.8); }
+  }
+
+  /* DISASSEMBLY AREA */
+  .disassembly-workspace {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media(max-width: 768px) {
+    .disassembly-workspace { grid-template-columns: 1fr; }
+  }
+
+  .tv-visual-container {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    min-height: 400px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tv-visual-container::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at center, rgba(0,212,255,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* SVG TV */
+  .tv-svg-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+
+  .tv-part {
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .tv-part:hover { filter: brightness(1.4) drop-shadow(0 0 8px rgba(0,212,255,0.8)); }
+  .tv-part.removed { opacity: 0.2; pointer-events: none; }
+  .tv-part.highlight { filter: brightness(1.5) drop-shadow(0 0 12px rgba(255,107,0,0.9)); animation: blink 0.8s infinite; }
+
+  @keyframes blink {
+    0%, 100% { filter: brightness(1.5) drop-shadow(0 0 12px rgba(255,107,0,0.9)); }
+    50% { filter: brightness(1.1) drop-shadow(0 0 4px rgba(255,107,0,0.4)); }
+  }
+
+  /* STEP INFO PANEL */
+  .step-info-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .step-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .step-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .step-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .step-description {
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .step-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .tool-tag {
+    padding: 4px 10px;
+    background: rgba(255,107,0,0.15);
+    border: 1px solid rgba(255,107,0,0.3);
+    border-radius: 3px;
+    font-size: 12px;
+    color: var(--accent2);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .warning-box {
+    background: rgba(255,51,85,0.1);
+    border: 1px solid rgba(255,51,85,0.3);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #ff8899;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .warning-box::before { content: '⚠'; font-size: 16px; flex-shrink: 0; }
+
+  .tip-box {
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.25);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #80ffc8;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .tip-box::before { content: '💡'; font-size: 16px; flex-shrink: 0; }
+
+  .btn-primary {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,212,255,0.25));
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s;
+    width: 100%;
+    text-transform: uppercase;
+  }
+
+  .btn-primary:hover {
+    background: rgba(0,212,255,0.3);
+    box-shadow: var(--glow);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s;
+    width: 100%;
+    letter-spacing: 1px;
+  }
+
+  .btn-secondary:hover { border-color: var(--text-dim); color: var(--text); }
+
+  /* COMPLETION BADGE */
+  .completion-badge {
+    text-align: center;
+    padding: 30px;
+    background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,212,255,0.1));
+    border: 1px solid var(--accent3);
+    border-radius: 8px;
+    display: none;
+  }
+
+  .completion-badge.show { display: block; animation: popIn 0.5s ease; }
+  @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .badge-icon { font-size: 60px; margin-bottom: 16px; }
+  .badge-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    color: var(--accent3);
+    text-shadow: 0 0 20px var(--accent3);
+    margin-bottom: 8px;
+  }
+
+  /* ==================== SECTION 2: COMPONENTES ==================== */
+  .components-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .component-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .component-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: var(--glow);
+  }
+
+  .component-card.fault-mode { border-color: rgba(255,51,85,0.4); }
+  .component-card.fault-mode:hover { border-color: var(--red); box-shadow: 0 0 20px rgba(255,51,85,0.4); }
+
+  .comp-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .comp-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .comp-icon.blue { background: rgba(0,212,255,0.15); border: 1px solid rgba(0,212,255,0.3); }
+  .comp-icon.orange { background: rgba(255,107,0,0.15); border: 1px solid rgba(255,107,0,0.3); }
+  .comp-icon.green { background: rgba(0,255,136,0.15); border: 1px solid rgba(0,255,136,0.3); }
+  .comp-icon.yellow { background: rgba(255,215,0,0.15); border: 1px solid rgba(255,215,0,0.3); }
+  .comp-icon.red { background: rgba(255,51,85,0.15); border: 1px solid rgba(255,51,85,0.3); }
+  .comp-icon.purple { background: rgba(180,0,255,0.15); border: 1px solid rgba(180,0,255,0.3); }
+
+  .comp-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .comp-abbr {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .comp-body {
+    padding: 16px 20px;
+  }
+
+  .comp-desc {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  .fault-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: rgba(255,51,85,0.1);
+    border: 1px solid rgba(255,51,85,0.3);
+    border-radius: 3px;
+    font-size: 12px;
+    color: #ff8899;
+    font-family: 'Share Tech Mono', monospace;
+    margin: 3px;
+  }
+
+  .fault-badge::before { content: '●'; color: var(--red); font-size: 8px; }
+
+  .faults-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-family: 'Orbitron', monospace;
+    text-transform: uppercase;
+  }
+
+  .voltage-info {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .volt-chip {
+    padding: 3px 8px;
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 3px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--yellow);
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-btn {
+    padding: 7px 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+
+  .filter-btn.active {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ==================== SECTION 3: SIMULADOR ==================== */
+  .simulator-wrap {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media(max-width: 768px) {
+    .sim-layout { grid-template-columns: 1fr; }
+  }
+
+  .sim-component-list {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .sim-list-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  .sim-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+  }
+
+  .sim-item:hover { background: rgba(0,212,255,0.05); }
+  .sim-item.active {
+    background: rgba(0,212,255,0.1);
+    border-left: 3px solid var(--accent);
+  }
+
+  .sim-item-icon { font-size: 20px; }
+  .sim-item-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .sim-item-code { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-dim); }
+
+  /* SIMULATOR MAIN AREA */
+  .sim-main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sim-screen {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    min-height: 300px;
+    position: relative;
+  }
+
+  .sim-screen-header {
+    padding: 12px 20px;
+    background: rgba(0,212,255,0.05);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sim-screen-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 8px var(--accent3);
+    animation: blink2 1.5s infinite;
+  }
+
+  @keyframes blink2 {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .sim-canvas {
+    padding: 24px;
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Circuit animation area */
+  .circuit-display {
+    width: 100%;
+    max-width: 600px;
+  }
+
+  /* QUIZ AREA */
+  .quiz-panel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .quiz-question {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media(max-width: 600px) {
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+
+  .quiz-opt {
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    transition: all 0.2s;
+    text-align: left;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+  }
+
+  .quiz-opt:hover { border-color: var(--accent); background: rgba(0,212,255,0.05); }
+  .quiz-opt.correct { border-color: var(--accent3); background: rgba(0,255,136,0.1); color: var(--accent3); }
+  .quiz-opt.wrong { border-color: var(--red); background: rgba(255,51,85,0.1); color: var(--red); }
+
+  .quiz-feedback {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .quiz-feedback.show { display: block; animation: fadeIn 0.3s; }
+  .quiz-feedback.correct-fb { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); color: #80ffc8; }
+  .quiz-feedback.wrong-fb { background: rgba(255,51,85,0.1); border: 1px solid rgba(255,51,85,0.3); color: #ff8899; }
+
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+  }
+
+  .quiz-score-mini {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .btn-next {
+    padding: 10px 24px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(0,212,255,0.3));
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .btn-next:hover { box-shadow: var(--glow); }
+
+  /* OSCILLOSCOPE sim */
+  .oscillo {
+    background: #000;
+    border: 2px solid #333;
+    border-radius: 6px;
+    padding: 8px;
+    position: relative;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    z-index: 9998;
+    transform: translateX(200%);
+    transition: transform 0.3s ease;
+    max-width: 300px;
+  }
+
+  .toast.show { transform: translateX(0); }
+  .toast.success { background: rgba(0,255,136,0.2); border: 1px solid var(--accent3); color: var(--accent3); }
+  .toast.error { background: rgba(255,51,85,0.2); border: 1px solid var(--red); color: var(--red); }
+  .toast.info { background: rgba(0,212,255,0.2); border: 1px solid var(--accent); color: var(--accent); }
+
+  /* DRAG AREA for disassembly */
+  .screws-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .screw {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #888, #333);
+    border: 2px solid #666;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    position: relative;
+  }
+
+  .screw:hover { transform: scale(1.2) rotate(45deg); border-color: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .screw.removed { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+
+  .screws-counter {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  /* SIM DIAGRAMS */
+  .block-diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .block-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .block-box {
+    padding: 8px 14px;
+    border: 1px solid;
+    border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 90px;
+  }
+
+  .block-box.active-block {
+    animation: blockPulse 1s infinite;
+  }
+
+  @keyframes blockPulse {
+    0%, 100% { box-shadow: 0 0 8px currentColor; }
+    50% { box-shadow: 0 0 20px currentColor; }
+  }
+
+  .block-arrow {
+    color: var(--text-dim);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* TABS within simulator */
+  .sim-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .sim-tab {
+    padding: 10px 20px;
+    border: none;
+    background: none;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .sim-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* SCORE PANEL */
+  .score-panel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .score-stat {
+    text-align: center;
+  }
+
+  .score-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent3);
+    text-shadow: 0 0 15px var(--accent3);
+  }
+
+  .score-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .xp-bar-wrap { flex: 1; min-width: 160px; }
+  .xp-bar-label { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; letter-spacing: 1px; }
+  .xp-bar-bg { background: var(--surface); border-radius: 3px; height: 8px; overflow: hidden; }
+  .xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 3px; transition: width 0.5s ease; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">COSMO-<span>ELECTRÓNICA</span></div>
+    <div style="font-family:'Rajdhani',sans-serif;font-size:13px;color:var(--text-dim);letter-spacing:2px;margin-top:2px;">Técnico Fernando Calabrano</div>
+  </div>
+  <div class="score-display">
+    <div>XP: <span id="hdr-xp">0</span> / 1000</div>
+    <div>TÉCNICO: <span id="hdr-rank">APRENDIZ</span></div>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="nav-tab active" onclick="showSection(0)"><span class="tab-num">01.</span>DESARMADO</button>
+  <button class="nav-tab" onclick="showSection(1)"><span class="tab-num">02.</span>COMPONENTES & FALLAS</button>
+  <button class="nav-tab" onclick="showSection(2)"><span class="tab-num">03.</span>SIMULADOR INTERACTIVO</button>
+</nav>
+
+<!-- ==================== SECTION 1 ==================== -->
+<div class="section active" id="sec-0">
+  <div class="section-header">
+    <div class="section-title">GUÍA DE DESARMADO</div>
+    <div class="section-subtitle">Televisores LG — Series populares en México</div>
+  </div>
+
+  <div class="disassembly-arena">
+    <div class="model-selector">
+      <button class="model-btn active" onclick="selectModel('led32',this)">LG 32LM6300</button>
+      <button class="model-btn" onclick="selectModel('oled55',this)">LG 55UN7300</button>
+      <button class="model-btn" onclick="selectModel('nanocell',this)">LG 43LM5700</button>
+    </div>
+
+    <div class="step-progress" id="step-progress"></div>
+
+    <div class="disassembly-workspace">
+      <div class="tv-visual-container">
+        <div class="tv-svg-wrap" id="tv-svg-wrap">
+          <!-- TV SVG will be injected here -->
+        </div>
+        <div id="screws-section" style="margin-top:20px; padding: 0 16px;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:8px;">TORNILLOS DETECTADOS:</div>
+          <div class="screws-area" id="screws-area"></div>
+          <div class="screws-counter" id="screws-counter"></div>
+        </div>
+      </div>
+
+      <div class="step-info-panel">
+        <div class="step-card" id="step-card">
+          <div class="step-number" id="step-num-label">PASO 01 / 08</div>
+          <div class="step-title" id="step-title-el">Preparación del área de trabajo</div>
+          <div class="step-description" id="step-desc-el">
+            Coloca la TV boca abajo sobre una superficie suave (utiliza una cobija o tapete antiestático). Desconecta todos los cables incluyendo el de corriente. Espera al menos 30 minutos para que los capacitores se descarguen completamente.
+          </div>
+          <div class="step-tools" id="step-tools-el"></div>
+          <div id="step-warning-el"></div>
+          <div id="step-tip-el"></div>
+        </div>
+        <div id="completion-badge" class="completion-badge">
+          <div class="badge-icon">🏆</div>
+          <div class="badge-title">¡DESARMADO COMPLETADO!</div>
+          <div style="color:var(--text);font-size:15px;margin-bottom:16px;">Ganaste 200 XP. Ahora conoces el proceso completo.</div>
+          <button class="btn-secondary" onclick="resetDisassembly()">↺ REINICIAR</button>
+        </div>
+        <button class="btn-primary" id="btn-next-step" onclick="nextStep()">▶ SIGUIENTE PASO</button>
+        <button class="btn-secondary" onclick="prevStep()">◀ PASO ANTERIOR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SECTION 2 ==================== -->
+<div class="section" id="sec-1">
+  <div class="section-header">
+    <div class="section-title">COMPONENTES Y FALLAS</div>
+    <div class="section-subtitle">Anatomía interna de un televisor LG — Fallas comunes en México</div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterComponents('all',this)">TODO</button>
+    <button class="filter-btn" onclick="filterComponents('power',this)">⚡ FUENTE</button>
+    <button class="filter-btn" onclick="filterComponents('video',this)">🖥️ VIDEO</button>
+    <button class="filter-btn" onclick="filterComponents('audio',this)">🔊 AUDIO</button>
+    <button class="filter-btn" onclick="filterComponents('control',this)">🔧 CONTROL</button>
+    <button class="filter-btn" onclick="filterComponents('display',this)">💡 DISPLAY</button>
+  </div>
+
+  <div class="components-grid" id="components-grid">
+    <!-- Cards injected by JS -->
+  </div>
+</div>
+
+<!-- ==================== SECTION 3 ==================== -->
+<div class="section" id="sec-2">
+  <div class="section-header">
+    <div class="section-title">SIMULADOR INTERACTIVO</div>
+    <div class="section-subtitle">Comprende cómo funciona cada componente — Gana XP respondiendo</div>
+  </div>
+
+  <div class="simulator-wrap">
+    <div class="score-panel" style="margin-bottom:16px;">
+      <div class="score-stat">
+        <div class="score-val" id="sim-score">0</div>
+        <div class="score-label">PUNTOS</div>
+      </div>
+      <div class="score-stat">
+        <div class="score-val" id="sim-streak" style="color:var(--accent2);">0</div>
+        <div class="score-label">RACHA</div>
+      </div>
+      <div class="score-stat">
+        <div class="score-val" id="sim-correct" style="color:var(--accent);">0/0</div>
+        <div class="score-label">CORRECTAS</div>
+      </div>
+      <div class="xp-bar-wrap">
+        <div class="xp-bar-label">PROGRESO XP</div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="sim-layout">
+      <div class="sim-component-list">
+        <div class="sim-list-header">SELECCIONA COMPONENTE</div>
+        <div id="sim-items-list"></div>
+      </div>
+
+      <div class="sim-main">
+        <div class="sim-screen">
+          <div class="sim-screen-header">
+            <span class="sim-screen-title" id="sim-screen-title">FUENTE DE ALIMENTACIÓN</span>
+            <div class="status-dot"></div>
+          </div>
+          <div class="sim-tabs">
+            <button class="sim-tab active" onclick="switchSimTab('diagram',this)">DIAGRAMA</button>
+            <button class="sim-tab" onclick="switchSimTab('voltages',this)">VOLTAJES</button>
+            <button class="sim-tab" onclick="switchSimTab('symptoms',this)">SÍNTOMAS</button>
+          </div>
+          <div class="sim-canvas" id="sim-canvas">
+            <!-- Dynamic content -->
+          </div>
+        </div>
+
+        <div class="quiz-panel">
+          <div style="font-family:'Orbitron',monospace;font-size:11px;color:var(--text-dim);letter-spacing:2px;margin-bottom:14px;">
+            EVALUACIÓN DE CONOCIMIENTO
+          </div>
+          <div class="quiz-question" id="quiz-q">¿Cuál es la función principal de la fuente de alimentación en un televisor LG?</div>
+          <div class="quiz-options" id="quiz-opts"></div>
+          <div class="quiz-feedback" id="quiz-fb"></div>
+          <div class="quiz-nav">
+            <div class="quiz-score-mini" id="quiz-score-mini">Q 1/4</div>
+            <button class="btn-next" id="btn-quiz-next" onclick="nextQuiz()" style="display:none;">SIGUIENTE →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// GLOBAL STATE
+// ============================================================
+let xp = 0;
+let currentStep = 0;
+let currentModel = 'led32';
+let screwsLeft = 0;
+let simScore = 0;
+let simStreak = 0;
+let simCorrect = 0;
+let simTotal = 0;
+let currentSimComp = 0;
+let currentQuizIdx = 0;
+let quizAnswered = false;
+let currentSimTab = 'diagram';
+
+// ============================================================
+// DISASSEMBLY DATA
+// ============================================================
+const models = {
+  led32: { name: 'LG 32LM6300 (LED HD)', screws: 12 },
+  oled55: { name: 'LG 55UN7300 (4K UHD)', screws: 16 },
+  nanocell: { name: 'LG 43LM5700 (Full HD Smart)', screws: 14 }
+};
+
+const disassemblySteps = [
+  {
+    title: 'Preparación del área de trabajo',
+    desc: 'Coloca la TV boca abajo sobre una cobija gruesa o tapete antiestático. Desconecta todos los cables incluyendo el de corriente. Espera 30 minutos mínimo para descarga de capacitores.',
+    tools: [],
+    warning: 'Nunca trabajes con la TV conectada a la corriente. Los capacitores pueden guardar carga letal.',
+    tip: 'Usa guantes de látex antiestáticos para proteger los componentes sensibles.',
+    part: null, screws: 0
+  },
+  {
+    title: 'Identificar y retirar el soporte',
+    desc: 'Localiza los 4 tornillos que fijan el soporte (pedestal) a la parte trasera del TV. En los modelos LG mexicanos suelen ser tornillos Phillips M5 x 12mm. Retíralos y separa el soporte.',
+    tools: ['Phillips #2', 'Desarmador eléctrico (opcional)'],
+    warning: '',
+    tip: 'Guarda los tornillos en bolsas etiquetadas. Los tornillos del soporte son diferentes a los de la carcasa.',
+    part: 'stand', screws: 4
+  },
+  {
+    title: 'Retirar la cubierta trasera (Back Cover)',
+    desc: 'Localiza todos los tornillos del perímetro de la cubierta trasera. En el 32LM6300 hay 8 tornillos Phillips, distribuidos en los bordes. Algunos pueden estar ocultos bajo stickers o gomas.',
+    tools: ['Phillips #1', 'Phillips #2', 'Palanca plástica (spudger)'],
+    warning: 'No uses herramientas metálicas para hacer palanca en la carcasa, dañarás los clips plásticos.',
+    tip: 'Comienza a separar los clips desde las esquinas, luego avanza por los bordes laterales.',
+    part: 'backcover', screws: 8
+  },
+  {
+    title: 'Desconectar cables del panel',
+    desc: 'Con la cubierta retirada, identifica los cables flex y conectores. Primero desconecta los cables LVDS (datos de imagen), luego los cables de backlight y por último los conectores del panel de control.',
+    tools: ['Pinzas plásticas', 'Cinta kapton (etiquetado)'],
+    warning: 'Los conectores ZIF/FPC son muy frágiles. Levanta el seguro primero antes de jalar el cable.',
+    tip: 'Fotografía cada conector antes de desconectarlo para facilitar el reensamble.',
+    part: 'cables', screws: 0
+  },
+  {
+    title: 'Retirar la tarjeta principal (Main Board)',
+    desc: 'La tarjeta principal (T-CON board integrada en algunos modelos) está fijada con 3-4 tornillos M3. Después de retirar todos sus conectores, desatornilla los soportes y saca la placa con cuidado.',
+    tools: ['Phillips #1', 'Pulsera antiestática'],
+    warning: 'Toca siempre el chasis metálico antes de manipular la tarjeta para descargar electricidad estática.',
+    tip: 'El modelo/número de serie de la Main Board está en la etiqueta. Anótalo para buscar firmware o reemplazos.',
+    part: 'mainboard', screws: 4
+  },
+  {
+    title: 'Retirar la fuente de alimentación (PSU)',
+    desc: 'La fuente de poder está protegida por una cubierta metálica adicional en muchos modelos LG. Retira los tornillos de esa cubierta, luego los de la PSU. Desconecta el cable AC del conector IEC antes de retirar.',
+    tools: ['Phillips #1', 'Phillips #2', 'Guantes aislantes'],
+    warning: '¡PELIGRO! Aunque el TV esté desconectado, los capacitores de la fuente pueden tener +400V. No toques los componentes de la sección de entrada AC.',
+    tip: 'Descarga los capacitores usando una resistencia de 10kΩ 5W entre los pines del capacitor principal.',
+    part: 'psu', screws: 5
+  },
+  {
+    title: 'Separar el panel LCD/LED',
+    desc: 'El panel de pantalla está sostenido por el marco metálico (bezel frame). Retira los tornillos laterales y superiores del marco. El panel se separa hacia adelante; nunca lo dobles ni presiones el área activa.',
+    tools: ['Phillips #1', 'Ventosas de relojero', 'Palanca plástica'],
+    warning: 'El panel LCD es el componente más caro. Un golpe o presión indebida lo destruye permanentemente.',
+    tip: 'Si el panel está roto, marca las guías de luz traseras (diffusers) para no mezclarlas al reensamblar.',
+    part: 'panel', screws: 6
+  },
+  {
+    title: 'Retirar el módulo de retroiluminación (LEDs)',
+    desc: 'Con el panel separado, accedes a las tiras LED del backlight. Estas están pegadas con cinta doble cara al reflector. Desconecta los conectores del driver LED y retira las tiras con cuidado. Este es el componente que falla con más frecuencia en México.',
+    tools: ['Pinzas plásticas', 'Aire comprimido', 'Alcohol isopropílico 90%'],
+    warning: '',
+    tip: 'La falla más común en México es el oscurecimiento de LEDs por variaciones de voltaje de CFE. Revisa cada LED con multímetro en modo diodo.',
+    part: 'leds', screws: 0
+  }
+];
+
+// ============================================================
+// COMPONENTS DATA
+// ============================================================
+const components = [
+  {
+    name: 'Fuente de Alimentación',
+    abbr: 'PSU / Power Supply',
+    icon: '⚡',
+    iconColor: 'yellow',
+    category: 'power',
+    desc: 'Convierte el voltaje de la red eléctrica (127V AC en México) a múltiples voltajes DC regulados: 5V standby, 12V para lógica, 24V para el driver de LEDs y voltajes especiales para el panel.',
+    faults: ['Sin imagen ni sonido', 'TV no enciende (LED standby apagado)', 'Reinicio continuo', 'Sonido sin imagen', 'Zumbido fuerte'],
+    voltages: ['5V SB', '12V', '24V', '3.3V'],
+    sim: 'psu'
+  },
+  {
+    name: 'Tarjeta Principal',
+    abbr: 'Main Board / Logic Board',
+    icon: '🖥️',
+    iconColor: 'blue',
+    category: 'control',
+    desc: 'Es el "cerebro" del televisor. Procesa todas las señales de entrada (HDMI, USB, señal de antena), ejecuta el sistema operativo webOS de LG, gestiona la interfaz de usuario y coordina todos los subsistemas.',
+    faults: ['Sin imagen con sonido OK', 'HDMI sin señal', 'Smart TV no funciona', 'USB no detectado', 'Control remoto no responde'],
+    voltages: ['3.3V', '1.8V', '1.1V'],
+    sim: 'mainboard'
+  },
+  {
+    name: 'Panel LCD/LED',
+    abbr: 'Display Panel',
+    icon: '💡',
+    iconColor: 'blue',
+    category: 'display',
+    desc: 'La pantalla de cristal líquido que forma la imagen visible. En los LG mexicanos más comunes son paneles IPS con retroiluminación directa o edge-lit. Contiene millones de cristales líquidos y filtros de color.',
+    faults: ['Líneas verticales u horizontales', 'Manchas oscuras', 'Mitad de pantalla negra', 'Pantalla en blanco con backlight OK', 'Imagen fantasma'],
+    voltages: ['VCOM', 'Gate', 'Source'],
+    sim: 'panel'
+  },
+  {
+    name: 'Tiras LED (Backlight)',
+    abbr: 'LED Strips / BL Driver',
+    icon: '🔆',
+    iconColor: 'orange',
+    category: 'display',
+    desc: 'Conjunto de LEDs que iluminan el panel LCD desde atrás o los costados. En México es el componente que falla más frecuentemente debido a las variaciones de voltaje de CFE. Un solo LED fundido puede oscurecer toda la pantalla.',
+    faults: ['Pantalla oscura (sin imagen)', 'Imagen débil visible con linterna', 'Parpadeo de imagen', 'Zonas oscuras en pantalla'],
+    voltages: ['24V DC', '100-200V pulsante'],
+    sim: 'leds'
+  },
+  {
+    name: 'T-CON Board',
+    abbr: 'Timing Controller',
+    icon: '⚙️',
+    iconColor: 'purple',
+    category: 'video',
+    desc: 'La tarjeta de control de tiempo convierte la señal digital de la Main Board en las señales de escaneo para el panel LCD. Controla el gate driver y el source driver para activar cada píxel en el momento exacto.',
+    faults: ['Mitad de pantalla negra', 'Líneas verticales de colores', 'Pantalla en blanco pero backlight enciende', 'Imagen invertida'],
+    voltages: ['12V in', '3.3V', '5V', '15V'],
+    sim: 'tcon'
+  },
+  {
+    name: 'Módulo Wi-Fi / Bluetooth',
+    abbr: 'WiFi Module',
+    icon: '📶',
+    iconColor: 'green',
+    category: 'control',
+    desc: 'Permite la conectividad inalámbrica del Smart TV. En los LG con webOS está integrado en la Main Board o como módulo independiente. Opera en bandas 2.4GHz y 5GHz.',
+    faults: ['Wi-Fi no se conecta', 'Señal débil', 'No detecta redes', 'Bluetooth sin dispositivos'],
+    voltages: ['3.3V'],
+    sim: 'wifi'
+  },
+  {
+    name: 'Amplificador de Audio',
+    abbr: 'Audio Amp / Speaker Driver',
+    icon: '🔊',
+    iconColor: 'orange',
+    category: 'audio',
+    desc: 'Amplifica las señales de audio procesadas por el SoC principal. Los modelos LG de 32-43" para el mercado mexicano usan amplificadores clase D de 5W+5W o 10W+10W con protección contra cortocircuito.',
+    faults: ['Sin sonido', 'Sonido distorsionado', 'Un solo canal', 'Ruido de fondo (hum)', 'Volumen que no responde'],
+    voltages: ['12V', '24V'],
+    sim: 'audio'
+  },
+  {
+    name: 'Sintonizador (Tuner)',
+    abbr: 'ATSC/NTSC Tuner',
+    icon: '📡',
+    iconColor: 'green',
+    category: 'video',
+    desc: 'Recibe y demodula la señal de televisión abierta. En México el estándar es ATSC (digital) y NTSC (analógico legacy). Los LG actuales incluyen sintonizador ATSC 3.0 en modelos premium para captar señales en UHD.',
+    faults: ['Sin canales de aire', 'Señal débil o pixelada', 'Canales que se pierden solos', 'No sintoniza digitales'],
+    voltages: ['3.3V', '5V'],
+    sim: 'tuner'
+  },
+  {
+    name: 'Control Remoto IR / MagicControl',
+    abbr: 'IR Remote / MagicRemote',
+    icon: '🎮',
+    iconColor: 'blue',
+    category: 'control',
+    desc: 'Los LG mexicanos incluyen el LG Magic Remote en modelos Smart. Usa infrarrojos Y Bluetooth. El sensor IR del TV debe estar limpio y alineado. Los MagicRemote tienen giroscopio para control por movimiento.',
+    faults: ['Control no responde', 'Algunas teclas no funcionan', 'Cursor errático (MagicRemote)', 'TV no recibe comandos'],
+    voltages: ['N/A'],
+    sim: 'remote'
+  }
+];
+
+// ============================================================
+// QUIZ DATA per component
+// ============================================================
+const quizData = {
+  psu: [
+    { q: '¿Qué voltaje de standby debe haber en la PSU de un LG para que el LED de encendido encienda?', opts: ['12V', '24V', '5V standby', '127V AC'], correct: 2, exp: 'El voltaje de standby (5V SB) está presente siempre que la TV está conectada, aunque esté "apagada". Es el que mantiene activo el microcontrolador esperando la señal del control remoto.' },
+    { q: 'En México, ¿cuál es la causa más frecuente de falla en la PSU de televisores LG?', opts: ['Exceso de canales', 'Variaciones de voltaje de CFE (bajo voltaje)', 'Humedad excesiva', 'Actualización de firmware fallida'], correct: 1, exp: 'Las variaciones de voltaje de CFE (a veces bajan a 100V o menos) estresan los capacitores y componentes de la PSU. Es la falla #1 en climas cálidos como Monterrey o el Bajío.' },
+    { q: '¿Qué herramienta usas para medir si la PSU está funcionando correctamente?', opts: ['Osciloscopio únicamente', 'Multímetro digital en VDC', 'Probador de cables HDMI', 'Analizador de espectro'], correct: 1, exp: 'El multímetro en modo VDC (voltaje de corriente directa) permite medir los rieles de salida: 5V SB, 12V, 24V. Es la herramienta básica para diagnóstico de fuentes.' },
+    { q: '¿Cuál es el síntoma de una PSU con capacitores hinchados o en mal estado?', opts: ['Imagen con ruido horizontal', 'TV que reinicia sola o no enciende correctamente', 'HDMI sin señal', 'Wi-Fi desconectado'], correct: 1, exp: 'Los capacitores en mal estado causan inestabilidad en los rieles de voltaje, lo que provoca que el TV se reinicie continuamente, no encienda o muestre pantalla negra intermitente.' }
+  ],
+  mainboard: [
+    { q: '¿Qué señal envía la Main Board hacia el T-CON para mostrar la imagen?', opts: ['Señal analógica RGB', 'Señal LVDS o eDP (digital)', 'Señal de antena RF', 'Señal Bluetooth'], correct: 1, exp: 'La Main Board envía la señal de video procesada al T-CON mediante el bus LVDS (Low Voltage Differential Signaling) o eDP en modelos más modernos. Este cable plano es crítico.' },
+    { q: 'Si el TV tiene sonido pero no imagen, ¿qué componentes sospecharías primero?', opts: ['Altavoces y amplificador', 'Main Board, T-CON o panel', 'Tuner y módulo WiFi', 'Control remoto'], correct: 1, exp: 'Sonido sin imagen apunta a problemas en la cadena de video: puede ser la Main Board (procesamiento), el cable LVDS, la T-CON o el panel mismo. La PSU está OK si hay sonido.' },
+    { q: '¿Qué versión de sistema operativo usan los Smart TV LG actuales vendidos en México?', opts: ['Android TV', 'Tizen OS', 'webOS', 'Fire OS'], correct: 2, exp: 'LG usa webOS, su sistema operativo propio desarrollado originalmente por Palm/HP. Es uno de los Smart TV OS más rápidos y usados globalmente. Los modelos 2020+ usan webOS 5.0 o superior.' },
+    { q: 'Al reemplazar la Main Board, ¿qué dato es CRUCIAL obtener del TV original?', opts: ['El número de serie de los altavoces', 'El modelo exacto o número de parte de la tarjeta original', 'El número IMEI', 'La fecha de fabricación del control'], correct: 1, exp: 'El número de parte de la Main Board (ej: EBT65895205) garantiza compatibilidad exacta con el panel y la PSU. Usar una tarjeta incompatible puede dañar el panel.' }
+  ],
+  panel: [
+    { q: '¿Qué tipo de panel usa LG en la mayoría de sus TVs de gama media vendidas en México?', opts: ['VA (Vertical Alignment)', 'TN (Twisted Nematic)', 'IPS (In-Plane Switching)', 'OLED'], correct: 2, exp: 'LG es famoso por sus paneles IPS que ofrecen ángulos de visión superiores a 178°. En México, los modelos de gama media LM6300, LM5700, UN7300 usan IPS.' },
+    { q: '¿Qué herramienta simple puedes usar para diagnosticar si el backlight está funcionando aunque no se vea imagen?', opts: ['Osciloscopio', 'Linterna (apuntando al panel)', 'Multímetro', 'Cámara UV'], correct: 1, exp: 'Con el TV encendido y en un cuarto oscuro, apunta una linterna brillante al panel. Si ves una imagen muy tenue, el panel y la Main Board están OK, pero el backlight (LEDs) está fallando.' },
+    { q: 'Las líneas verticales en la pantalla de un LG generalmente indican falla en:', opts: ['La fuente de alimentación', 'El T-CON o el source driver del panel', 'El módulo WiFi', 'El sintonizador'], correct: 1, exp: 'Las líneas verticales de color son clásicas del T-CON dañado o de los source drivers del panel. Si son líneas negras verticales fijas, probablemente sea el T-CON.' },
+    { q: '¿Cuánto tiempo de garantía tienen los paneles LG en México según la Ley Federal del Consumidor?', opts: ['6 meses mínimo', '1 año mínimo (PROFECO)', '2 años para pantallas', '90 días'], correct: 1, exp: 'En México, la Ley Federal del Consumidor garantiza mínimo 1 año para productos electrónicos. LG México ofrece 1 año de garantía oficial, aunque algunos modelos tienen 2 años en el panel.' }
+  ],
+  leds: [
+    { q: '¿Por qué fallan tanto las tiras LED en televisores LG en México?', opts: ['Porque LG usa LEDs baratos', 'Por las variaciones de voltaje de CFE y calor excesivo', 'Por el agua del clima', 'Por actualizar el firmware'], correct: 1, exp: 'Las variaciones de voltaje de CFE estresa los drivers de LED, y las altas temperaturas de ciudades como Guadalajara o Monterrey aceleran la degradación. Un solo LED en corto puede apagar toda una tira.' },
+    { q: 'Al medir una tira LED con multímetro en modo diodo, un LED bueno debe marcar:', opts: ['0.0V (sin resistencia)', '0.4V a 0.7V (caída de diodo)', '>5V (voltaje de trabajo)', 'OL (circuito abierto)'], correct: 1, exp: 'Un LED en buen estado muestra caída de voltaje típica de diodo (0.4-0.7V en modo diodo del multímetro). Si marca 0.0V está en corto; si marca OL está abierto (fundido).' },
+    { q: '¿Cuál es el método correcto para reemplazar LEDs en una tira dañada?', opts: ['Cambiar solo el LED fundido con soldadura', 'Cambiar toda la tira completa', 'Puentear el LED dañado', 'Reducir el voltaje de entrada'], correct: 1, exp: 'Lo recomendable es cambiar la tira completa para garantizar uniformidad de luz y voltaje. Cambiar solo un LED puede funcionar pero el LED nuevo puede tener diferente temperatura de color o voltaje.' },
+    { q: 'En un TV LG con backlight edge-lit (LEDs en los bordes), ¿cuántas tiras LED suele tener un modelo de 32 pulgadas?', opts: ['1 tira (solo arriba)', '2 tiras (arriba y abajo)', '4 tiras (todos los bordes)', '8 tiras verticales'], correct: 1, exp: 'Los LG de 32" edge-lit típicamente tienen 2 tiras LED: una en la parte superior y una en la inferior, o solo en uno de los lados según el modelo. Los de direct-lit tienen múltiples grupos centrales.' }
+  ],
+  tcon: [
+    { q: '¿Qué hace exactamente el T-CON (Timing Controller)?', opts: ['Amplifica el audio del televisor', 'Genera las señales de escaneo para activar cada línea del panel LCD', 'Demodula la señal de antena', 'Controla el voltaje de la fuente'], correct: 1, exp: 'El T-CON toma la señal LVDS digital de la Main Board y genera los pulsos de temporización para los gate drivers (filas) y source drivers (columnas) del panel, "dibujando" la imagen línea por línea.' },
+    { q: 'La "pantalla en blanco pero con backlight encendido" típicamente apunta a:', opts: ['PSU dañada', 'LEDs fundidos', 'T-CON sin voltajes o cable LVDS dañado', 'Altavoces rotos'], correct: 2, exp: 'Si el backlight está ON (puedes sentir el calor o ver el brillo) pero la pantalla está en blanco, la señal de imagen no llega al panel. Los sospechosos son: cable LVDS, T-CON o el conector de datos del panel.' },
+    { q: 'Al reemplazar el T-CON, ¿qué datos necesitas para encontrar el compatible?', opts: ['El número de serie del control remoto', 'El número de parte del panel y/o T-CON original', 'La fecha de compra del TV', 'El modelo del amplificador de audio'], correct: 1, exp: 'El T-CON debe ser compatible con el panel específico. El número de parte está en la etiqueta del T-CON (ej: 6870C-0798A) o del panel. Usar uno incompatible dañará el panel permanentemente.' },
+    { q: 'Los voltajes típicos de salida que genera el T-CON para el panel son:', opts: ['5V y 12V simples', 'VCOM, VGH (+15V), VGL (-7V), AVDD (+13V)', '127V AC y 24V DC', '3.3V únicamente'], correct: 1, exp: 'El T-CON genera varios voltajes especiales para el panel: VCOM (voltaje común), VGH (gate high, ~+15V), VGL (gate low, ~-7V) y AVDD para los drivers. Estos se pueden medir con multímetro para diagnóstico.' }
+  ],
+  wifi: [
+    { q: 'Si el TV LG Smart no se conecta al Wi-Fi de 5GHz pero sí al de 2.4GHz, probablemente:', opts: ['La Main Board está dañada', 'El módulo Wi-Fi no soporta 5GHz o está deteriorado', 'El panel LCD está fallando', 'Los altavoces están en corto'], correct: 1, exp: 'No todos los módulos Wi-Fi de LG son de banda dual. Si el módulo es single-band (2.4GHz) o si la antena de 5GHz tiene mala conexión, solo funcionará en 2.4GHz.' },
+    { q: '¿Cómo puedes verificar si el problema de Wi-Fi es del TV o del router?', opts: ['Midiendo el voltaje de la Main Board', 'Conectando el TV por cable Ethernet y probando internet', 'Cambiando los LEDs del backlight', 'Revisando el sintonizador analógico'], correct: 1, exp: 'Si con cable Ethernet el internet funciona, el problema está en el módulo Wi-Fi del TV o su configuración. Si tampoco hay internet con cable, el problema puede ser el router o la Main Board.' },
+    { q: 'El LG Magic Remote usa para conectarse al TV:', opts: ['Solo infrarrojos', 'Solo Bluetooth', 'Infrarrojos para comandos básicos Y Bluetooth para el cursor mágico', 'Solo Wi-Fi'], correct: 2, exp: 'El Magic Remote de LG usa IR para comandos básicos (como encender el TV) y Bluetooth para la funcionalidad del cursor y los comandos avanzados. Por eso debe estar "registrado" en el TV.' },
+    { q: 'Para limpiar la memoria de red de un TV LG y resolver problemas de conexión, debes:', opts: ['Apagar y encender el Wi-Fi del router', 'Ir a Configuración > Red > Restablecer conexión Wi-Fi', 'Quitar las pilas del control', 'Actualizar el firmware del TV'], correct: 1, exp: 'En el menú de configuración de red de LG webOS puedes restablecer la conexión, que limpia las redes guardadas y el módulo Wi-Fi. En casos extremos, el "Reset de fábrica" resuelve problemas de software de red.' }
+  ],
+  audio: [
+    { q: 'Si el TV LG tiene imagen perfecta pero el audio tiene "hum" o zumbido constante de 60Hz, la causa probable es:', opts: ['El panel LCD vibrando', 'Una falla en la etapa de amplificador o tierra sucia (ground loop)', 'El sintonizador mal calibrado', 'La tarjeta WiFi generando interferencia'], correct: 1, exp: 'El zumbido de 60Hz (frecuencia de la red eléctrica en México) en el audio indica un "ground loop" o que el amplificador de audio está captando la frecuencia de la PSU. Revisar las tierras y capacitores de filtro del amplificador.' },
+    { q: '¿Cuál es la potencia típica del sistema de audio en un LG 32" para México?', opts: ['1W + 1W (muy básico)', '5W + 5W o 10W + 10W', '100W total (teatro en casa)', '50W RMS cada canal'], correct: 1, exp: 'Los modelos LG 32-43" para el mercado mexicano suelen tener 5W+5W (10W total) o 10W+10W (20W total) RMS. Los modelos premium incluyen Dolby Atmos con más potencia.' },
+    { q: 'Si un canal de audio está mucho más bajo que el otro, lo primero a revisar es:', opts: ['La Main Board completa', 'El conector del altavoz dañado, altavoz en corto o amplificador asimétrico', 'El cable HDMI', 'El módulo Bluetooth'], correct: 1, exp: 'Un canal débil apunta al altavoz dañado (voz de bobina rozando), al conector del speaker suelto, o al canal del amplificador deteriorado. Intercambia los altavoces para aislar si el problema es el driver o el amplificador.' },
+    { q: 'El sonido "Dolby Atmos" en TVs LG se logra mediante:', opts: ['Altavoces físicos hacia arriba', 'Procesamiento digital que simula el efecto tridimensional', 'Conexión a subwoofer externo obligatorio', 'Solo con barras de sonido LG'], correct: 1, exp: 'En TVs LG de gama media, Dolby Atmos es virtualizado: el procesador de audio aplica algoritmos para crear sensación de sonido tridimensional con los altavoces frontales normales del TV.' }
+  ],
+  tuner: [
+    { q: '¿Qué estándar de TV digital terrestre usa México actualmente?', opts: ['DVB-T2 (europeo)', 'ISDB-T (japonés-brasileño)', 'ATSC (norteamericano)', 'DAB+ (solo audio)'], correct: 2, exp: 'México adoptó el estándar ATSC (Advanced Television Systems Committee) de Norteamérica para la televisión digital terrestre. La transición analógica-digital se completó en 2015.' },
+    { q: 'Para recibir canales de TDT (televisión digital terrestre) con buena calidad, la antena debe ser:', opts: ['Una antena de cable coaxial sin adaptador', 'Una antena diseñada para UHF/VHF, dirigida a las torres transmisoras', 'La antena del router Wi-Fi', 'Un cable HDMI conectado al techo'], correct: 1, exp: 'Los canales de TDT en México se transmiten en UHF (canales 14-51 físicos). Una antena de interior o exterior con buena captación UHF apuntada a la torre más cercana da la mejor señal.' },
+    { q: 'Si un TV LG no encuentra canales al hacer búsqueda automática, lo primero a verificar es:', opts: ['El voltaje de la PSU', 'La conexión y calidad de la antena de aire', 'El cable HDMI del decodificador', 'La versión de webOS'], correct: 1, exp: 'Sin antena conectada o con señal insuficiente (menos de 50% de intensidad) el sintonizador no encontrará canales. Verifica el cable coaxial, el conector F del TV y la orientación de la antena.' },
+    { q: '¿Qué indica el indicador de "calidad de señal" versus "intensidad de señal" en el menú del TV LG?', opts: ['Son lo mismo, solo nombres distintos', 'Intensidad = cuánta señal llega; Calidad = qué tan limpia es la señal (BER)', 'Intensidad = canales SD; Calidad = canales HD', 'Solo aplica para señal de cable, no aérea'], correct: 1, exp: 'Intensidad mide el nivel de potencia de la señal RF. Calidad mide el BER (Bit Error Rate), es decir, qué tan libre de errores llega la señal digital. Puedes tener alta intensidad pero baja calidad por interferencias.' }
+  ],
+  remote: [
+    { q: 'El LG Magic Remote necesita ser "registrado" en el TV porque:', opts: ['Tiene batería solar que necesita activarse', 'Usa Bluetooth y debe emparejarse con el TV específico', 'Viene bloqueado de fábrica', 'Solo funciona con TVs de 55 pulgadas o más'], correct: 1, exp: 'El cursor del Magic Remote funciona por Bluetooth, que requiere emparejamiento. Para registrarlo: mantén presionado el botón HOME + OK por 5 segundos en el menú del TV hasta que aparezca el mensaje de registro.' },
+    { q: 'Si el control IR de un LG no funciona, ¿cómo verificas si el problema es el control o el sensor del TV?', opts: ['Midiendo voltaje en la batería', 'Apuntando el control a la cámara del celular y presionando botones (el LED IR se ve morado/blanco)', 'Cambiando el canal en el TV manualmente', 'Actualizando webOS'], correct: 1, exp: 'La cámara del celular capta luz infrarroja que el ojo humano no ve. Si presionas botones del control apuntando a la cámara y ves destellos morados/blancos, el control está emitiendo señal y el problema está en el sensor del TV.' },
+    { q: '¿Dónde está ubicado el sensor IR en la mayoría de TVs LG?', opts: ['En la parte trasera', 'En el borde inferior central del panel', 'Dentro del módulo Wi-Fi', 'En el conector de auriculares'], correct: 1, exp: 'El sensor IR en TVs LG está en el borde inferior central de la pantalla, integrado con el LED de standby (rojo/azul). Asegúrate de que nada lo obstruya y que esté limpio.' },
+    { q: 'Las pilas del control remoto LG Magic Remote son:', opts: ['AA x4', 'AAA x2', 'AA x2', 'Una batería de litio recargable'], correct: 2, exp: 'El LG Magic Remote usa 2 pilas AA (no AAA). Con uso normal duran 3-6 meses. Si el cursor se vuelve errático o los botones no responden bien, cambia las pilas aunque el indicador no lo muestre.' }
+  ]
+};
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  renderSteps();
+  renderTVSvg();
+  loadStep(0);
+  renderComponents();
+  renderSimList();
+  loadSimComponent(0);
+});
+
+// ============================================================
+// SECTION NAVIGATION
+// ============================================================
+function showSection(idx) {
+  document.querySelectorAll('.section').forEach((s, i) => {
+    s.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.nav-tab').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+}
+
+// ============================================================
+// DISASSEMBLY
+// ============================================================
+function renderSteps() {
+  const el = document.getElementById('step-progress');
+  el.innerHTML = '';
+  disassemblySteps.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (i < currentStep ? ' done' : i === currentStep ? ' current' : '');
+    d.textContent = i + 1;
+    d.onclick = () => loadStep(i);
+    el.appendChild(d);
+  });
+}
+
+function renderScrews(count) {
+  const area = document.getElementById('screws-area');
+  const counter = document.getElementById('screws-counter');
+  screwsLeft = count;
+  area.innerHTML = '';
+  if (count === 0) {
+    document.getElementById('screws-section').style.display = 'none';
+    return;
+  }
+  document.getElementById('screws-section').style.display = 'block';
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('div');
+    s.className = 'screw';
+    s.innerHTML = '✕';
+    s.title = 'Haz clic para retirar tornillo';
+    s.onclick = function () {
+      this.classList.add('removed');
+      screwsLeft--;
+      counter.textContent = `Tornillos restantes: ${screwsLeft} / ${count}`;
+      if (screwsLeft === 0) {
+        showToast('✓ Todos los tornillos retirados', 'success');
+        addXP(10);
+      }
+    };
+    area.appendChild(s);
+  }
+  counter.textContent = `Tornillos restantes: ${count} / ${count}`;
+}
+
+function loadStep(idx) {
+  currentStep = idx;
+  const s = disassemblySteps[idx];
+  document.getElementById('step-num-label').textContent = `PASO ${String(idx + 1).padStart(2, '0')} / ${disassemblySteps.length}`;
+  document.getElementById('step-title-el').textContent = s.title;
+  document.getElementById('step-desc-el').textContent = s.desc;
+
+  const toolsEl = document.getElementById('step-tools-el');
+  toolsEl.innerHTML = '';
+  if (s.tools.length > 0) {
+    s.tools.forEach(t => {
+      const tag = document.createElement('span');
+      tag.className = 'tool-tag';
+      tag.textContent = '🔧 ' + t;
+      toolsEl.appendChild(tag);
+    });
+  }
+
+  const warnEl = document.getElementById('step-warning-el');
+  warnEl.innerHTML = s.warning ? `<div class="warning-box">${s.warning}</div>` : '';
+
+  const tipEl = document.getElementById('step-tip-el');
+  tipEl.innerHTML = s.tip ? `<div class="tip-box">${s.tip}</div>` : '';
+
+  renderScrews(s.screws);
+  highlightPart(s.part);
+  renderSteps();
+
+  document.getElementById('completion-badge').classList.remove('show');
+  document.getElementById('btn-next-step').style.display = 'block';
+}
+
+function nextStep() {
+  if (currentStep < disassemblySteps.length - 1) {
+    addXP(25);
+    loadStep(currentStep + 1);
+    showToast(`+25 XP — Paso ${currentStep + 1} completado`, 'success');
+  } else {
+    // completed
+    addXP(200);
+    document.getElementById('completion-badge').classList.add('show');
+    document.getElementById('btn-next-step').style.display = 'none';
+    showToast('🏆 ¡Desarmado completo! +200 XP', 'success');
+  }
+}
+
+function prevStep() {
+  if (currentStep > 0) loadStep(currentStep - 1);
+}
+
+function resetDisassembly() {
+  loadStep(0);
+  document.getElementById('btn-next-step').style.display = 'block';
+  showToast('Reiniciando proceso...', 'info');
+}
+
+function selectModel(model, btn) {
+  currentModel = model;
+  document.querySelectorAll('.model-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  resetDisassembly();
+  showToast(`Modelo: ${models[model].name}`, 'info');
+}
+
+// ============================================================
+// TV SVG RENDERING
+// ============================================================
+function renderTVSvg() {
+  const wrap = document.getElementById('tv-svg-wrap');
+  wrap.innerHTML = `
+    <svg viewBox="0 0 400 280" width="100%" style="max-width:380px;" xmlns="http://www.w3.org/2000/svg">
+      <!-- TV Frame -->
+      <rect id="part-backcover" class="tv-part" x="10" y="10" width="380" height="230" rx="8" 
+            fill="#1a2030" stroke="#00d4ff" stroke-width="1.5" opacity="0.9"
+            onclick="highlightInfo('backcover')" title="Cubierta trasera"/>
+      <!-- Screen area -->
+      <rect x="25" y="20" width="350" height="185" rx="4" fill="#050810" stroke="#0a2040" stroke-width="1"/>
+      <!-- Screen glow -->
+      <rect x="30" y="25" width="340" height="175" rx="3" fill="url(#screenGrad)"/>
+      <!-- Screen content hint -->
+      <text x="200" y="120" text-anchor="middle" fill="#0a3050" font-size="14" font-family="monospace">LG</text>
+      <!-- Stand -->
+      <rect id="part-stand" class="tv-part" x="155" y="240" width="90" height="25" rx="4"
+            fill="#222" stroke="#444" stroke-width="1"
+            onclick="highlightInfo('stand')" title="Soporte"/>
+      <rect x="165" y="237" width="70" height="8" rx="2" fill="#1a1a1a"/>
+      <!-- Main Board indicator -->
+      <rect id="part-mainboard" class="tv-part" x="20" y="170" width="100" height="40" rx="3"
+            fill="rgba(0,100,200,0.3)" stroke="#0066ff" stroke-width="1" stroke-dasharray="4,2"
+            onclick="highlightInfo('mainboard')" title="Tarjeta principal"/>
+      <text x="70" y="194" text-anchor="middle" fill="#4488ff" font-size="9" font-family="monospace">MAIN BOARD</text>
+      <!-- PSU indicator -->
+      <rect id="part-psu" class="tv-part" x="280" y="170" width="100" height="40" rx="3"
+            fill="rgba(200,100,0,0.3)" stroke="#ff8800" stroke-width="1" stroke-dasharray="4,2"
+            onclick="highlightInfo('psu')" title="Fuente de poder"/>
+      <text x="330" y="194" text-anchor="middle" fill="#ffaa44" font-size="9" font-family="monospace">PSU</text>
+      <!-- T-CON indicator -->
+      <rect id="part-tcon" class="tv-part" x="160" y="170" width="100" height="40" rx="3"
+            fill="rgba(150,0,200,0.3)" stroke="#aa00ff" stroke-width="1" stroke-dasharray="4,2"
+            onclick="highlightInfo('tcon')" title="T-CON Board"/>
+      <text x="210" y="194" text-anchor="middle" fill="#cc66ff" font-size="9" font-family="monospace">T-CON</text>
+      <!-- LEDs indicator -->
+      <rect id="part-leds" class="tv-part" x="25" y="25" width="340" height="8" rx="2"
+            fill="rgba(255,200,0,0.5)" stroke="#ffdd00" stroke-width="1"
+            onclick="highlightInfo('leds')" title="Tiras LED backlight"/>
+      <text x="200" y="55" text-anchor="middle" fill="rgba(255,220,0,0.6)" font-size="8" font-family="monospace">LED STRIPS</text>
+      <!-- Panel indicator -->
+      <rect id="part-panel" class="tv-part" x="30" y="35" width="340" height="155" rx="2"
+            fill="transparent" stroke="rgba(0,200,255,0.2)" stroke-width="1" stroke-dasharray="6,3"
+            onclick="highlightInfo('panel')" title="Panel LCD"/>
+      <!-- Cables -->
+      <line id="part-cables" class="tv-part" x1="120" y1="175" x2="160" y2="175" 
+            stroke="#00ff88" stroke-width="3" stroke-linecap="round"
+            onclick="highlightInfo('cables')" title="Cables LVDS/FPC"/>
+      <line class="tv-part" x1="260" y1="175" x2="280" y2="175" 
+            stroke="#ff6600" stroke-width="3" stroke-linecap="round"
+            onclick="highlightInfo('cables')"/>
+      <!-- Port connectors -->
+      <rect x="330" y="90" width="8" height="12" rx="1" fill="#333" stroke="#555"/>
+      <rect x="330" y="108" width="8" height="12" rx="1" fill="#333" stroke="#555"/>
+      <text x="344" y="98" fill="#555" font-size="7" font-family="monospace">HDMI</text>
+      <text x="344" y="116" fill="#555" font-size="7" font-family="monospace">USB</text>
+      <!-- IR sensor -->
+      <circle cx="200" cy="215" r="5" fill="#330000" stroke="#550000"/>
+      <circle cx="200" cy="215" r="2" fill="#660000"/>
+
+      <defs>
+        <radialGradient id="screenGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#0a1530"/>
+          <stop offset="100%" stop-color="#050810"/>
+        </radialGradient>
+      </defs>
+    </svg>`;
+}
+
+function highlightPart(partName) {
+  document.querySelectorAll('.tv-part').forEach(el => el.classList.remove('highlight'));
+  if (partName) {
+    const el = document.getElementById('part-' + partName);
+    if (el) el.classList.add('highlight');
+  }
+}
+
+function highlightInfo(partName) {
+  const names = {
+    backcover: 'Cubierta Trasera',
+    stand: 'Soporte/Pedestal',
+    mainboard: 'Tarjeta Principal (Main Board)',
+    psu: 'Fuente de Alimentación (PSU)',
+    tcon: 'T-CON Board',
+    leds: 'Tiras LED Backlight',
+    panel: 'Panel LCD',
+    cables: 'Cables LVDS / FPC'
+  };
+  showToast('📍 ' + (names[partName] || partName), 'info');
+}
+
+// ============================================================
+// COMPONENTS (SECTION 2)
+// ============================================================
+function renderComponents(filter = 'all') {
+  const grid = document.getElementById('components-grid');
+  grid.innerHTML = '';
+  components.filter(c => filter === 'all' || c.category === filter).forEach(comp => {
+    const card = document.createElement('div');
+    card.className = 'component-card';
+    card.innerHTML = `
+      <div class="comp-header">
+        <div class="comp-icon ${comp.iconColor}">${comp.icon}</div>
+        <div>
+          <div class="comp-name">${comp.name}</div>
+          <div class="comp-abbr">${comp.abbr}</div>
+        </div>
+      </div>
+      <div class="comp-body">
+        <div class="comp-desc">${comp.desc}</div>
+        <div class="faults-label">FALLAS COMUNES</div>
+        <div>${comp.faults.map(f => `<span class="fault-badge">${f}</span>`).join('')}</div>
+        ${comp.voltages.length && comp.voltages[0] !== 'N/A' ? `
+        <div class="voltage-info">
+          ${comp.voltages.map(v => `<span class="volt-chip">⚡ ${v}</span>`).join('')}
+        </div>` : ''}
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function filterComponents(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderComponents(filter);
+}
+
+// ============================================================
+// SIMULATOR (SECTION 3)
+// ============================================================
+const simComponents = [
+  { name: 'Fuente de Poder', code: 'PSU', icon: '⚡', key: 'psu' },
+  { name: 'Tarjeta Principal', code: 'MAIN', icon: '🖥️', key: 'mainboard' },
+  { name: 'Panel LCD', code: 'PANEL', icon: '💡', key: 'panel' },
+  { name: 'LEDs Backlight', code: 'BL', icon: '🔆', key: 'leds' },
+  { name: 'T-CON Board', code: 'TCON', icon: '⚙️', key: 'tcon' },
+  { name: 'Wi-Fi Module', code: 'WIFI', icon: '📶', key: 'wifi' },
+  { name: 'Amplif. Audio', code: 'AMP', icon: '🔊', key: 'audio' },
+  { name: 'Sintonizador', code: 'TUNER', icon: '📡', key: 'tuner' },
+  { name: 'Control Remoto', code: 'CTRL', icon: '🎮', key: 'remote' }
+];
+
+function renderSimList() {
+  const list = document.getElementById('sim-items-list');
+  list.innerHTML = '';
+  simComponents.forEach((c, i) => {
+    const item = document.createElement('div');
+    item.className = 'sim-item' + (i === 0 ? ' active' : '');
+    item.innerHTML = `<div class="sim-item-icon">${c.icon}</div>
+      <div><div class="sim-item-name">${c.name}</div><div class="sim-item-code">${c.code}</div></div>`;
+    item.onclick = () => loadSimComponent(i);
+    list.appendChild(item);
+  });
+}
+
+const simDiagrams = {
+  psu: `<div class="block-diagram">
+    <div class="block-row">
+      <div class="block-box active-block" style="color:#ff8800;border-color:#ff8800;">127V AC<br>(CFE)</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#ffdd00;border-color:#ffdd00;">Filtro<br>EMI</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#ff6600;border-color:#ff6600;">Puente<br>Rectif.</div>
+    </div>
+    <div class="block-row"><div class="block-arrow" style="transform:rotate(90deg)">↓</div></div>
+    <div class="block-row">
+      <div class="block-box" style="color:#cc66ff;border-color:#cc66ff;">Cap.<br>Principal</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#ff4466;border-color:#ff4466;">MOSFET<br>Switching</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#00aaff;border-color:#00aaff;">Trafo<br>Flyback</div>
+    </div>
+    <div class="block-row"><div class="block-arrow" style="transform:rotate(90deg)">↓</div></div>
+    <div class="block-row">
+      <div class="block-box" style="color:#00ff88;border-color:#00ff88;">5V SB</div>
+      <div class="block-arrow" style="color:transparent">→</div>
+      <div class="block-box" style="color:#00d4ff;border-color:#00d4ff;">12V</div>
+      <div class="block-arrow" style="color:transparent">→</div>
+      <div class="block-box" style="color:#ffd700;border-color:#ffd700;">24V LED</div>
+    </div>
+  </div>`,
+  mainboard: `<div class="block-diagram">
+    <div class="block-row">
+      <div class="block-box" style="color:#00aaff;border-color:#00aaff;">Entrada<br>HDMI×3</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box active-block" style="color:#00d4ff;border-color:#00d4ff;font-size:11px;">SoC<br>MT5891</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#ff8800;border-color:#ff8800;">LVDS<br>→T-CON</div>
+    </div>
+    <div class="block-row">
+      <div class="block-box" style="color:#aaaaaa;border-color:#555;">USB×2</div>
+      <div class="block-arrow" style="color:transparent">→</div>
+      <div class="block-box" style="color:#00ff88;border-color:#00ff88;">RAM<br>2GB</div>
+      <div class="block-arrow" style="color:transparent">→</div>
+      <div class="block-box" style="color:#cc66ff;border-color:#cc66ff;">Audio<br>DSP</div>
+    </div>
+    <div class="block-row">
+      <div class="block-box" style="color:#ffd700;border-color:#ffd700;">Tuner<br>ATSC</div>
+      <div class="block-arrow" style="color:transparent">→</div>
+      <div class="block-box" style="color:#ff4488;border-color:#ff4488;">eMMC<br>8/16GB</div>
+      <div class="block-arrow" style="color:transparent">→</div>
+      <div class="block-box" style="color:#00aaff;border-color:#00aaff;">WiFi<br>BT</div>
+    </div>
+  </div>`,
+  panel: `<svg viewBox="0 0 360 200" width="100%" style="max-width:360px;">
+    <rect x="10" y="10" width="340" height="180" rx="4" fill="none" stroke="#0a2040" stroke-width="2"/>
+    <rect x="15" y="15" width="330" height="170" rx="2" fill="#050a15"/>
+    <!-- Polarizer layers -->
+    <rect x="15" y="15" width="330" height="20" rx="2" fill="rgba(0,100,200,0.2)" stroke="rgba(0,100,200,0.4)" stroke-width="1"/>
+    <text x="180" y="29" text-anchor="middle" fill="#4488ff" font-size="9" font-family="monospace">POLARIZADOR FRONTAL</text>
+    <rect x="15" y="165" width="330" height="20" rx="2" fill="rgba(0,100,200,0.2)" stroke="rgba(0,100,200,0.4)" stroke-width="1"/>
+    <text x="180" y="179" text-anchor="middle" fill="#4488ff" font-size="9" font-family="monospace">POLARIZADOR TRASERO</text>
+    <!-- LCD layer -->
+    <rect x="20" y="40" width="320" height="40" rx="2" fill="rgba(0,255,136,0.08)" stroke="rgba(0,255,136,0.3)" stroke-width="1"/>
+    <text x="180" y="65" text-anchor="middle" fill="#00ff88" font-size="10" font-family="monospace">CAPA CRISTAL LÍQUIDO (IPS)</text>
+    <!-- Color filter -->
+    <rect x="20" y="85" width="320" height="30" rx="2" fill="transparent" stroke="#ff8800" stroke-width="1" stroke-dasharray="4,2"/>
+    <text x="180" y="105" text-anchor="middle" fill="#ff8800" font-size="9" font-family="monospace">FILTRO DE COLOR (RGB)</text>
+    <!-- TFT -->
+    <rect x="20" y="120" width="320" height="30" rx="2" fill="rgba(200,0,255,0.1)" stroke="rgba(200,0,255,0.3)" stroke-width="1"/>
+    <text x="180" y="140" text-anchor="middle" fill="#cc66ff" font-size="9" font-family="monospace">ARRAY TFT (TRANSISTORES)</text>
+  </svg>`,
+  leds: `<svg viewBox="0 0 360 180" width="100%" style="max-width:360px;">
+    <rect x="5" y="5" width="350" height="170" rx="6" fill="#050810" stroke="#333" stroke-width="1"/>
+    <text x="180" y="22" text-anchor="middle" fill="#666" font-size="9" font-family="monospace">DISTRIBUCIÓN EDGE-LIT (32")</text>
+    <!-- Top LED strip -->
+    <rect x="20" y="28" width="320" height="14" rx="3" fill="#1a1a00" stroke="#555" stroke-width="1"/>
+    ${[0,1,2,3,4,5,6,7,8,9].map(i => `
+      <circle cx="${30 + i*32}" cy="35" r="5" fill="#ffff00" opacity="0.9"/>
+      <circle cx="${30 + i*32}" cy="35" r="8" fill="rgba(255,255,100,0.15)"/>
+    `).join('')}
+    <text x="20" y="55" fill="#888" font-size="8" font-family="monospace">TIRA SUPERIOR: 10 LEDs en serie-paralelo</text>
+    <!-- Bottom LED strip -->
+    <rect x="20" y="120" width="320" height="14" rx="3" fill="#1a1a00" stroke="#555" stroke-width="1"/>
+    ${[0,1,2,3,4,5,6,7,8,9].map(i => `
+      <circle cx="${30 + i*32}" cy="127" r="5" fill="#ffee44" opacity="0.85"/>
+      <circle cx="${30 + i*32}" cy="127" r="8" fill="rgba(255,238,68,0.1)"/>
+    `).join('')}
+    <text x="20" y="150" fill="#888" font-size="8" font-family="monospace">TIRA INFERIOR: 10 LEDs en serie-paralelo</text>
+    <!-- Driver connection -->
+    <rect x="340" y="60" width="12" height="60" rx="2" fill="#ff8800" opacity="0.7"/>
+    <text x="355" y="95" fill="#ff8800" font-size="8" font-family="monospace" transform="rotate(90,355,95)">LED DRIVER (PSU)</text>
+  </svg>`,
+  tcon: `<div class="block-diagram">
+    <div class="block-row">
+      <div class="block-box" style="color:#00aaff;border-color:#00aaff;">LVDS IN<br>(8-lane)</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box active-block" style="color:#cc66ff;border-color:#cc66ff;">T-CON<br>IC</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#ff8800;border-color:#ff8800;">Gate<br>Driver</div>
+    </div>
+    <div class="block-row"><div style="flex:1;text-align:center;color:var(--text-dim);font-family:monospace;font-size:11px;">↕ 12V → 3.3V/5V/15V/-7V</div></div>
+    <div class="block-row">
+      <div class="block-box" style="color:#ffd700;border-color:#ffd700;">VCOM<br>Gen</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#00ff88;border-color:#00ff88;">Source<br>Driver</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#00d4ff;border-color:#00d4ff;">Panel<br>FPC</div>
+    </div>
+  </div>`,
+  wifi: `<svg viewBox="0 0 300 180" width="100%" style="max-width:300px;">
+    <text x="150" y="30" text-anchor="middle" fill="#00d4ff" font-size="12" font-family="monospace">MÓDULO Wi-Fi + BT</text>
+    <!-- WiFi waves -->
+    <path d="M 60 90 Q 150 30 240 90" fill="none" stroke="#00d4ff" stroke-width="2" opacity="0.3"/>
+    <path d="M 80 100 Q 150 55 220 100" fill="none" stroke="#00d4ff" stroke-width="2" opacity="0.5"/>
+    <path d="M 105 110 Q 150 80 195 110" fill="none" stroke="#00d4ff" stroke-width="2" opacity="0.8"/>
+    <path d="M 130 118 Q 150 103 170 118" fill="none" stroke="#00d4ff" stroke-width="2"/>
+    <circle cx="150" cy="125" r="5" fill="#00d4ff"/>
+    <!-- BT icon -->
+    <text x="150" y="155" text-anchor="middle" fill="#4488ff" font-size="11" font-family="monospace">2.4GHz | 5GHz | BT 5.0</text>
+  </svg>`,
+  audio: `<div class="block-diagram">
+    <div class="block-row">
+      <div class="block-box" style="color:#00aaff;border-color:#00aaff;">Audio<br>DSP (SoC)</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box active-block" style="color:#ff8800;border-color:#ff8800;">Class-D<br>Amp</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#00ff88;border-color:#00ff88;">Parlante<br>L + R</div>
+    </div>
+    <div class="block-row"><div style="flex:1;text-align:center;color:var(--text-dim);font-family:monospace;font-size:10px;">↑ 12V / 24V desde PSU — 5W+5W RMS típico en 32"</div></div>
+    <div class="block-row">
+      <div class="block-box" style="color:#cc66ff;border-color:#cc66ff;">Dolby<br>Atmos DSP</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#ffd700;border-color:#ffd700;">Salida<br>SPDIF</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#555;border-color:#555;">Audio<br>Externo</div>
+    </div>
+  </div>`,
+  tuner: `<div class="block-diagram">
+    <div class="block-row">
+      <div class="block-box" style="color:#ff8800;border-color:#ff8800;">Antena<br>UHF/VHF</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box active-block" style="color:#00d4ff;border-color:#00d4ff;">ATSC<br>Tuner</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#00ff88;border-color:#00ff88;">Demodu-<br>lador</div>
+    </div>
+    <div class="block-row"><div style="flex:1;text-align:center;color:var(--text-dim);font-family:monospace;font-size:10px;">↓ MPEG-4 / H.265 bitstream</div></div>
+    <div class="block-row">
+      <div class="block-box" style="color:#ffd700;border-color:#ffd700;">Canal 14-51<br>(UHF)</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#cc66ff;border-color:#cc66ff;">Decoder<br>SoC</div>
+      <div class="block-arrow">→</div>
+      <div class="block-box" style="color:#00d4ff;border-color:#00d4ff;">Video+Audio<br>Output</div>
+    </div>
+  </div>`,
+  remote: `<svg viewBox="0 0 260 200" width="100%" style="max-width:260px;">
+    <!-- Remote body -->
+    <rect x="90" y="10" width="80" height="150" rx="20" fill="#1a1a2a" stroke="#333" stroke-width="2"/>
+    <!-- IR LED -->
+    <ellipse cx="130" cy="25" rx="6" ry="5" fill="#880000"/>
+    <text x="150" y="30" fill="#ff6666" font-size="8" font-family="monospace">IR LED</text>
+    <!-- Buttons -->
+    <circle cx="130" cy="55" r="14" fill="#0a1020" stroke="#00d4ff" stroke-width="1"/>
+    <text x="130" y="59" text-anchor="middle" fill="#00d4ff" font-size="8" font-family="monospace">OK</text>
+    <!-- Nav buttons -->
+    ${['▲','▼','◀','▶'].map((a, i) => {
+      const positions = [[130,40],[130,70],[115,55],[145,55]];
+      return `<text x="${positions[i][0]}" y="${positions[i][1]+3}" text-anchor="middle" fill="#5588aa" font-size="8">${a}</text>`;
+    }).join('')}
+    <!-- Other buttons -->
+    <rect x="108" y="80" width="16" height="10" rx="2" fill="#222" stroke="#444"/>
+    <rect x="130" y="80" width="16" height="10" rx="2" fill="#222" stroke="#444"/>
+    <rect x="108" y="96" width="16" height="10" rx="2" fill="#222" stroke="#444"/>
+    <rect x="130" y="96" width="16" height="10" rx="2" fill="#222" stroke="#444"/>
+    <!-- BT indicator -->
+    <text x="130" y="130" text-anchor="middle" fill="#4488ff" font-size="8" font-family="monospace">BT</text>
+    <text x="130" y="142" text-anchor="middle" fill="#4488ff" font-size="7" font-family="monospace">CURSOR</text>
+    <!-- IR beam animation -->
+    <line x1="130" y1="20" x2="130" y2="5" stroke="#ff4400" stroke-width="2" opacity="0.7">
+      <animate attributeName="opacity" values="0.7;0.1;0.7" dur="1s" repeatCount="indefinite"/>
+    </line>
+  </svg>`
+};
+
+const simVoltages = {
+  psu: [['5V Standby', '5.0–5.2V', '✓'], ['12V Main', '11.8–12.2V', '✓'], ['24V LED Driver', '23.5–24.5V', '✓'], ['3.3V Logic', '3.2–3.4V', '✓'], ['PFC Bus', '385–400V', '⚠']],
+  mainboard: [['VCC Core', '1.0–1.2V', '✓'], ['VCC IO', '1.8V', '✓'], ['DDR RAM', '1.35V', '✓'], ['HDMI +5V', '5.0V', '✓'], ['USB VBUS', '5.0V', '✓']],
+  panel: [['VCOM', '-1.0 a +2.0V', '✓'], ['VGH', '+13 a +17V', '✓'], ['VGL', '-6 a -9V', '✓'], ['AVDD', '+12 a +15V', '✓'], ['VDDI', '1.8V', '✓']],
+  leds: [['Input Driver', '24V DC', '✓'], ['String Voltage', '80–150V (pulsado)', '⚠'], ['LED Forward', '3.0–3.4V c/u', '✓'], ['Corriente', '120–200mA', '✓'], ['Frecuencia PWM', '120–240Hz', '✓']],
+  tcon: [['Input LVDS', '12V', '✓'], ['VCC Logic', '3.3V', '✓'], ['VCC Gate', '5V', '✓'], ['VGH Panel', '+15V', '✓'], ['VGL Panel', '-7V', '✓']],
+  wifi: [['VCC Module', '3.3V', '✓'], ['RF 2.4GHz', '2400–2484MHz', '✓'], ['RF 5GHz', '5150–5850MHz', '✓'], ['BT', '2402–2480MHz', '✓'], ['TX Power', '18–20dBm', '✓']],
+  audio: [['VCC Amp', '12V/24V', '✓'], ['Idle Current', '50–150mA', '✓'], ['Output Swing', '±8V (12V supply)', '✓'], ['SNR', '>80dB', '✓'], ['THD', '<0.1%', '✓']],
+  tuner: [['VCC', '3.3V/5V', '✓'], ['IF Freq.', '36MHz (analógico)', '✓'], ['AGC Range', '40–60dB', '✓'], ['Sensi. ATSC', '-83dBm mín.', '✓'], ['Rango RF', '48–860MHz', '✓']],
+  remote: [['Batería (2xAA)', '3V (nominal)', '✓'], ['IR LED Vf', '1.1–1.3V', '✓'], ['BT Standby', '10–50μA', '✓'], ['TX Dist. IR', '>8 metros', '✓'], ['BT Range', '>10 metros', '✓']]
+};
+
+const simSymptoms = {
+  psu: [['TV no enciende, LED apagado', 'PSU sin voltaje de standby', '🔴'], ['TV enciende y se apaga sola', 'Capacitores dañados, voltaje inestable', '🟠'], ['Zumbido fuerte al encender', 'MOSFET o trafo con problemas', '🟠'], ['Imagen sin sonido o viceversa', 'Un riel de voltaje fallando', '🟡']],
+  mainboard: [['Sonido OK, imagen negra', 'LVDS output o SoC dañado', '🔴'], ['HDMI sin señal', 'Puerto HDMI o controlador dañado', '🟠'], ['webOS no arranca', 'eMMC o RAM corrupta', '🟠'], ['Wi-Fi no funciona', 'Módulo integrado dañado', '🟡']],
+  panel: [['Líneas verticales fijas', 'Source driver o T-CON dañado', '🔴'], ['Manchas oscuras en pantalla', 'Panel roto o con humedad', '🔴'], ['Mitad de pantalla negra', 'Gate driver o T-CON', '🟠'], ['Imagen fantasma/remanente', 'Desgaste IPS normal', '🟡']],
+  leds: [['Pantalla totalmente oscura', 'LED(s) en corto o abierto', '🔴'], ['Imagen visible con linterna', 'Tira LED o driver fallando', '🔴'], ['Parpadeo de imagen', 'LED marginal o conector suelto', '🟠'], ['Zona oscura lateral', 'LEDs edge fundidos', '🟠']],
+  tcon: [['Pantalla blanca sólida', 'T-CON sin señal o cortocircuito', '🔴'], ['Líneas de colores verticales', 'Source driver del T-CON', '🔴'], ['Imagen solo en mitad', 'Gate driver izq/der fallando', '🔴'], ['Imagen degradada/ruido', 'Cable LVDS flojo o dañado', '🟠']],
+  wifi: [['No detecta redes Wi-Fi', 'Módulo Wi-Fi o antena dañados', '🔴'], ['Conexión intermitente', 'Antena suelta o interferencia', '🟠'], ['Solo conecta 2.4GHz', 'Módulo sin soporte 5GHz', '🟡'], ['MagicRemote sin cursor', 'Bluetooth no emparejado/dañado', '🟡']],
+  audio: [['Sin audio, imagen OK', 'Amplificador o altavoces dañados', '🔴'], ['Sonido distorsionado', 'Amp saturado o altavoz roto', '🟠'], ['Solo un canal funciona', 'Canal del amp o altavoz fallando', '🟠'], ['Ruido hum 60Hz', 'Ground loop o cap. de filtro', '🟡']],
+  tuner: [['Sin canales de aire', 'Antena mal conectada o tuner', '🔴'], ['Señal pixelada/que se corta', 'Señal débil o interferencia', '🟠'], ['No sintoniza digitales ATSC', 'Tuner dañado o actualizar software', '🟡'], ['Canales que desaparecen', 'Señal inestable de la antena', '🟡']],
+  remote: [['Control no funciona', 'Pilas agotadas o IR LED roto', '🔴'], ['Algunas teclas no responden', 'Contactos oxidados o membrana', '🟠'], ['Cursor errático MagicRemote', 'Pilas bajas o giroscopio', '🟡'], ['TV no recibe comandos', 'Sensor IR del TV bloqueado/roto', '🟠']]
+};
+
+function loadSimComponent(idx) {
+  currentSimComp = idx;
+  currentQuizIdx = 0;
+  quizAnswered = false;
+  currentSimTab = 'diagram';
+
+  // Update active in list
+  document.querySelectorAll('.sim-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+
+  const comp = simComponents[idx];
+  document.getElementById('sim-screen-title').textContent = comp.name.toUpperCase();
+
+  // Reset sim tabs
+  document.querySelectorAll('.sim-tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+
+  renderSimTab('diagram');
+  loadQuiz(comp.key, 0);
+}
+
+function switchSimTab(tab, btn) {
+  currentSimTab = tab;
+  document.querySelectorAll('.sim-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderSimTab(tab);
+}
+
+function renderSimTab(tab) {
+  const canvas = document.getElementById('sim-canvas');
+  const comp = simComponents[currentSimComp];
+
+  if (tab === 'diagram') {
+    canvas.innerHTML = simDiagrams[comp.key] || '<div style="color:var(--text-dim);font-family:monospace;">Diagrama no disponible</div>';
+  } else if (tab === 'voltages') {
+    const rows = simVoltages[comp.key] || [];
+    canvas.innerHTML = `<div style="width:100%;max-width:500px;">
+      <table style="width:100%;border-collapse:collapse;font-family:'Share Tech Mono',monospace;font-size:13px;">
+        <thead><tr style="border-bottom:1px solid var(--border);">
+          <th style="text-align:left;padding:8px 12px;color:var(--text-dim);font-size:11px;letter-spacing:1px;">PUNTO DE MEDICIÓN</th>
+          <th style="text-align:center;padding:8px 12px;color:var(--text-dim);font-size:11px;letter-spacing:1px;">VALOR NOMINAL</th>
+          <th style="text-align:center;padding:8px;color:var(--text-dim);font-size:11px;">STATUS</th>
+        </tr></thead>
+        <tbody>${rows.map(([name,val,st]) => `
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
+            <td style="padding:10px 12px;color:var(--text);">${name}</td>
+            <td style="padding:10px 12px;text-align:center;color:${st==='✓'?'var(--accent3)':st==='⚠'?'var(--yellow)':'var(--red)'};">${val}</td>
+            <td style="padding:10px;text-align:center;font-size:16px;">${st}</td>
+          </tr>`).join('')}</tbody>
+      </table></div>`;
+  } else if (tab === 'symptoms') {
+    const rows = simSymptoms[comp.key] || [];
+    canvas.innerHTML = `<div style="width:100%;max-width:500px;display:flex;flex-direction:column;gap:10px;">
+      ${rows.map(([symp, cause, sev]) => `
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 16px;display:flex;align-items:flex-start;gap:12px;">
+          <span style="font-size:18px;flex-shrink:0;">${sev}</span>
+          <div>
+            <div style="font-weight:700;color:var(--text);margin-bottom:4px;">${symp}</div>
+            <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text-dim);">→ ${cause}</div>
+          </div>
+        </div>`).join('')}</div>`;
+  }
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function loadQuiz(key, idx) {
+  const questions = quizData[key];
+  if (!questions || idx >= questions.length) {
+    // End of quiz for this component
+    document.getElementById('quiz-q').textContent = '✓ Has completado todas las preguntas de este componente. Selecciona otro para continuar.';
+    document.getElementById('quiz-opts').innerHTML = '';
+    document.getElementById('quiz-fb').classList.remove('show');
+    document.getElementById('btn-quiz-next').style.display = 'none';
+    document.getElementById('quiz-score-mini').textContent = `COMPLETADO`;
+    return;
+  }
+
+  quizAnswered = false;
+  const q = questions[idx];
+  document.getElementById('quiz-q').textContent = q.q;
+  document.getElementById('quiz-score-mini').textContent = `Q ${idx + 1}/${questions.length}`;
+  document.getElementById('quiz-fb').classList.remove('show');
+  document.getElementById('btn-quiz-next').style.display = 'none';
+
+  const optsEl = document.getElementById('quiz-opts');
+  optsEl.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => answerQuiz(i, q.correct, q.exp, key);
+    optsEl.appendChild(btn);
+  });
+}
+
+function answerQuiz(chosen, correct, exp, key) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((btn, i) => {
+    btn.onclick = null;
+    if (i === correct) btn.classList.add('correct');
+    else if (i === chosen) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('quiz-fb');
+  const isCorrect = chosen === correct;
+  fb.className = 'quiz-feedback show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+  fb.textContent = (isCorrect ? '✓ ¡Correcto! ' : '✗ Incorrecto. ') + exp;
+
+  if (isCorrect) {
+    simCorrect++;
+    simStreak++;
+    const pts = 100 + (simStreak > 2 ? 50 * (simStreak - 2) : 0);
+    simScore += pts;
+    addXP(pts);
+    showToast(`+${pts} pts${simStreak > 1 ? ` · Racha ×${simStreak}!` : ''}`, 'success');
+  } else {
+    simStreak = 0;
+  }
+
+  simTotal++;
+  updateSimScore();
+  document.getElementById('btn-quiz-next').style.display = 'block';
+  currentQuizIdx++;
+}
+
+function nextQuiz() {
+  loadQuiz(simComponents[currentSimComp].key, currentQuizIdx);
+}
+
+function updateSimScore() {
+  document.getElementById('sim-score').textContent = simScore;
+  document.getElementById('sim-streak').textContent = simStreak;
+  document.getElementById('sim-correct').textContent = `${simCorrect}/${simTotal}`;
+  document.getElementById('xp-bar').style.width = Math.min(100, (xp / 1000) * 100) + '%';
+}
+
+// ============================================================
+// XP / SCORE
+// ============================================================
+function addXP(amount) {
+  xp = Math.min(1000, xp + amount);
+  document.getElementById('hdr-xp').textContent = xp;
+  const ranks = [[0,'APRENDIZ'],[100,'TÉCNICO'],[250,'TÉCNICO SR'],[400,'ESPECIALISTA'],[600,'EXPERTO'],[800,'MAESTRO'],[1000,'GRAN MAESTRO']];
+  const rank = ranks.filter(r => xp >= r[0]).pop()[1];
+  document.getElementById('hdr-rank').textContent = rank;
+  document.getElementById('xp-bar').style.width = Math.min(100, (xp / 1000) * 100) + '%';
+  updateSimScore();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
